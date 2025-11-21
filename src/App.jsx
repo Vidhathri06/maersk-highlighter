@@ -9,7 +9,7 @@ export default function App() {
     const map = {
       "1": { text: "Maersk’s results continued to improve", page: 3 },
       "2": { text: "with the EBITDA margin", page: 5 },
-      "3": { text: "EBITDA increased to", page: 15 },
+      "3": { text: "Gain on sale of", page: 15 },
     };
 
     const newHighlight = map[refId];

@@ -30,7 +30,7 @@ export default function PdfViewer({ highlightInfos }) {
         wrapper.style.height = `${viewport.height}px`;
         container.appendChild(wrapper);
 
-        /** Canvas Layer **/
+        
         const canvas = document.createElement("canvas");
         const context = canvas.getContext("2d");
         const dpr = window.devicePixelRatio || 1;
@@ -42,7 +42,6 @@ export default function PdfViewer({ highlightInfos }) {
         wrapper.appendChild(canvas);
         await page.render({ canvasContext: context, viewport }).promise;
 
-        /** Text Layer **/
         const textLayerDiv = document.createElement("div");
         textLayerDiv.style.position = "absolute";
         textLayerDiv.style.left = 0;
@@ -52,7 +51,7 @@ export default function PdfViewer({ highlightInfos }) {
         textLayerDiv.style.pointerEvents = "none";
         wrapper.appendChild(textLayerDiv);
 
-        /** Highlight Layer **/
+        
         const highlightLayer = document.createElement("div");
         highlightLayer.style.position = "absolute";
         highlightLayer.style.left = 0;
@@ -62,7 +61,7 @@ export default function PdfViewer({ highlightInfos }) {
         highlightLayer.style.pointerEvents = "none";
         wrapper.appendChild(highlightLayer);
 
-        /** Render text spans **/
+        
         const textContent = await page.getTextContent();
         const renderedKeys = new Set();
         textContent.items.forEach((item) => {
@@ -77,6 +76,7 @@ export default function PdfViewer({ highlightInfos }) {
           span.style.left = `${e * scale}px`;
           const fontHeight = Math.hypot(a, b) * scale;
           span.style.top = `${viewport.height - f * scale - fontHeight}px`;
+
           span.style.fontSize = `${Math.hypot(a, b) * scale}px`;
           span.style.whiteSpace = "pre";
           span.style.color = "transparent"; 
@@ -91,10 +91,12 @@ export default function PdfViewer({ highlightInfos }) {
     });
   }, []);
 
+  
   useEffect(() => {
     if (!highlightInfos || !pdfRef.current) return;
     const container = containerRef.current;
 
+    
     Array.from(container.children).forEach((wrapper) => {
       wrapper.highlightLayer && (wrapper.highlightLayer.innerHTML = "");
     });
@@ -108,6 +110,7 @@ export default function PdfViewer({ highlightInfos }) {
       const spans = Array.from(pageWrapper.textLayerDiv.querySelectorAll("span"));
       const highlightLayer = pageWrapper.highlightLayer;
 
+     
       let fullText = "";
       const positions = [];
       spans.forEach((span) => {
@@ -115,28 +118,29 @@ export default function PdfViewer({ highlightInfos }) {
         fullText += span.textContent;
       });
 
+      
       const regex = new RegExp(text, "gi");
       let match;
       while ((match = regex.exec(fullText)) !== null) {
         const matchStart = match.index;
         const matchEnd = match.index + match[0].length;
-
+    
         positions.forEach(({ span, start, end }) => {
           if (end <= matchStart || start >= matchEnd) return; 
           const hl = document.createElement("div");
           hl.style.position = "absolute";
           hl.style.background = "yellow";
           hl.style.opacity = 0.4;
-          hl.classList.add("highlight"); 
           hl.style.left = `${span.offsetLeft}px`;
           hl.style.top = `${span.offsetTop}px`;
           hl.style.width = `${span.offsetWidth}px`;
-          hl.style.height = `${span.offsetHeight + 2}px`;
+          hl.style.height = `${span.offsetHeight}px`;
           highlightLayer.appendChild(hl);
         });
       }
     });
 
+    // Scroll to last highlight
     if (highlightInfos.length > 0) {
       const last = highlightInfos[highlightInfos.length - 1];
       const lastWrapper = Array.from(container.children).find(
